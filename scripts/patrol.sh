@@ -45,10 +45,6 @@ raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~
     if (p<=16.70)      printf "WARN|美湖股份|跌破11-26低点16.70：阴跌继续\n"
     else if (p>=18.50) printf "INFO|美湖股份|收复18.5：解禁信号\n"
   }
-  else if (sym=="002029") {
-    if (p<=6.18)       printf "TRIGGER防守|七匹狼|止损线6.18跌破：清仓3100股\n"
-    else if (p>=6.85)  printf "TRIGGER止盈|七匹狼|到出货区6.85~7.0：全清3100股（套牢区逃命口）\n"
-  }
   else if (sym=="002261") {
     if (p<=24.50)       printf "WARN|拓维信息|破位线24.50跌破：放弃观察\n"
     else if (p>=25.40 && p<=26.20) printf "TRIGGER接回|拓维信息|回踩区25.4~26.2：缩量守住→评估接回（≤1万）\n"
