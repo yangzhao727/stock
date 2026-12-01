@@ -7,7 +7,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 OUT="$SCRIPT_DIR/../patrol_status.js"
 
-codes="sz002403,sz002029,sz002969,sz002242,sz002297,sz002241,sh600936,sh603660,sz000995,sh603319,sz300006"
+codes="sz002403,sz002029,sz002261,sz002969,sz002242,sz002297,sz002241,sh600936,sh603660,sz000995,sh603319,sz300006"
 data=$(curl -s --max-time 15 "https://qt.gtimg.cn/q=$codes&r=$RANDOM$(date +%H%M%S)" | iconv -f GBK -t UTF-8//IGNORE)
 
 raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~' '
@@ -48,6 +48,10 @@ raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~
   else if (sym=="002029") {
     if (p<=6.18)       printf "TRIGGER防守|七匹狼|止损线6.18跌破：清仓3100股\n"
     else if (p>=6.85)  printf "TRIGGER止盈|七匹狼|到出货区6.85~7.0：全清3100股（套牢区逃命口）\n"
+  }
+  else if (sym=="002261") {
+    if (p<=24.50)       printf "WARN|拓维信息|破位线24.50跌破：放弃观察\n"
+    else if (p>=25.40 && p<=26.20) printf "TRIGGER接回|拓维信息|回踩区25.4~26.2：缩量守住→评估接回（≤1万）\n"
   }
   else if (sym=="300006") {
     if (p<=8.00)       printf "WARN|莱美药业|跌破8.00整数关：崩塌继续（利空未查明）\n"
