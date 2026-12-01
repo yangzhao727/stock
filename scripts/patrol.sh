@@ -13,37 +13,38 @@ data=$(curl -s --max-time 15 "https://qt.gtimg.cn/q=$codes&r=$RANDOM$(date +%H%M
 raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~' '
 {
   nm=$2; sym=$3; p=$4+0
-  # —— 歌尔：11-27 已 23.04 全清（+5,982），接回单挂 21.8~22.1（用户定价）——
+  # —— 歌尔：11-27 已 23.04 全清（+5,982）；放飞至24.10后接回单上移 ——
   if (sym=="002241") {
-    if (p<=21.00)      printf "WARN|歌尔股份|跌破21.00硬底线：放弃观察\n"
-    else if (p>=21.80 && p<=22.10) printf "TRIGGER接回|歌尔股份|进入接回区21.8~22.1：缩量守住→买2万（止损21.0）\n"
-    else if (p>=23.14) printf "INFO|歌尔股份|过23.14第一目标：看23.42/24.40\n"
+    if (p<=22.50)      printf "WARN|歌尔股份|跌破止损线22.50：放弃观察\n"
+    else if (p>=23.00 && p<=23.20) printf "TRIGGER接回|歌尔股份|进入接回区23.0~23.2：缩量守住→接回1万（止损22.5）\n"
+    else if (p>=24.40) printf "INFO|歌尔股份|到前平台24.4：观察\n"
   }
   # —— 观察池（📝预案亮灯≠开火令；换仓需 A 级门槛+用户确认）——
   else if (sym=="002242") {
-    if (p<=37.66)      printf "WARN|九阳股份|跌破11-26低点37.66：妖王见顶确认\n"
+    if (p<=41.73)      printf "WARN|九阳股份|一字跌停41.73：抱团瓦解开演，看戏禁接\n"
   }
   else if (sym=="002403") {
-    if (p<=8.75)       printf "WARN|爱仕达|跌破11-26低点8.75：深冻继续\n"
+    if (p<=10.00)       printf "WARN|爱仕达|跌破10.00：二连板结构坏\n"
+    else if (p>=10.40 && p<=10.50) printf "TRIGGER接回|爱仕达|回踩区10.4~10.5：缩量守住→5千试仓（止损10.0）\n"
   }
   else if (sym=="002969") {
-    if (p<=7.50)       printf "WARN|嘉美包装|冷冻线7.50跌破：更弱\n"
-    else if (p>=8.00)  printf "INFO|嘉美包装|缩量站稳8.00：反抽确认\n"
+    if (p<=8.29)       printf "WARN|嘉美包装|跌破12-01低点8.29：继续冷冻\n"
+    else if (p>=8.90)  printf "INFO|嘉美包装|缩量过8.90：反抽确认\n"
   }
   else if (sym=="002297") {
-    if (p<=11.60)      printf "WARN|博云新材|跌破11-26新低11.60：冷冻加深\n"
-    else if (p>=13.00) printf "INFO|博云新材|缩量站稳13.00：解冻观察\n"
+    if (p<=12.77)      printf "WARN|博云新材|跌破12-01低点12.77：反弹夭折\n"
+    else if (p>=13.55) printf "INFO|博云新材|缩量站稳13.55：解冻观察\n"
   }
   else if (sym=="600936") {
-    if (p<=3.20)       printf "TRIGGER|北投科技|除名线3.20跌破：彻底除名\n"
-    else if (p>=4.20)  printf "INFO|北投科技|收复4.20：解冻观察\n"
+    if (p<=3.53)       printf "WARN|北投科技|跌破冷冻线3.53：继续冷冻\n"
+    else if (p>=3.70)  printf "INFO|北投科技|放量过3.70：解冻观察\n"
   }
   else if (sym=="000995") {
-    if (p<=13.68)      printf "WARN|皇台酒业|跌破11-26低点13.68：继续看戏\n"
+    if (p<=14.46)      printf "WARN|皇台酒业|跌破12-01低点14.46：继续看戏\n"
   }
   else if (sym=="603319") {
-    if (p<=16.70)      printf "WARN|美湖股份|跌破11-26低点16.70：阴跌继续\n"
-    else if (p>=18.50) printf "INFO|美湖股份|收复18.5：解禁信号\n"
+    if (p<=18.65)      printf "WARN|美湖股份|跌破冷冻线18.65：反弹夭折\n"
+    else if (p>=20.00) printf "INFO|美湖股份|放量过20.00：解禁确认\n"
   }
   else if (sym=="002261") {
     if (p<=24.50)       printf "WARN|拓维信息|破位线24.50跌破：放弃观察\n"
@@ -75,8 +76,8 @@ raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~
     else if (p>=35.80)  printf "INFO|海康威视|过20日高35.8：看37\n"
   }
   else if (sym=="300006") {
-    if (p<=8.00)       printf "WARN|莱美药业|跌破8.00整数关：崩塌继续（利空未查明）\n"
-    else if (p>=8.49)  printf "INFO|莱美药业|过11-26高点8.49：止跌信号+1\n"
+    if (p<=9.20)       printf "WARN|莱美药业|跌破12-01低点9.20：反弹存疑（利空未查明）\n"
+    else if (p>=10.15) printf "INFO|莱美药业|过12-01高点10.15：纯观察信号\n"
   }
 }')
 
