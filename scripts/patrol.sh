@@ -81,6 +81,17 @@ raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~
   }
 }')
 
+# —— 主力资金大幅净流入监控（12-01 用户规则：流入大必须重点提醒）——
+# 阈值: 单票主力净流入 ≥5000万 或 净占比 ≥+3% → 亮"资金"灯
+secids=$(echo "$codes" | sed 's/sz/0./g; s/sh/1./g')
+flows=$(curl -s --max-time 15 "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&secids=$secids&fields=f12,f14,f62,f184" | sed 's/.*"diff":\[//; s/\].*//; s/},{/}\n{/g; s/[{}"]//g')
+funds=$(echo "$flows" | awk -F',' '{
+  name=""; f62=0; f184=0
+  for(i=1;i<=NF;i++){split($i,b,":")
+    if(b[1]=="f14")name=b[2]; else if(b[1]=="f62")f62=b[2]+0; else if(b[1]=="f184")f184=b[2]+0}
+  if(f62>=50000000 || f184>=3) printf "TRIGGER资金|%s|主力净流入%.0f万（占比%.1f%%）：大资金进场\n", name, f62/10000, f184
+}')
+
 now=$(date '+%Y-%m-%d %H:%M:%S')
 
 # —— 开火优先级（每日盘前/收盘由 Claude 更新此配置，供看板巡查面板展示）——
@@ -91,6 +102,8 @@ PRIO='①歌尔|23.0~23.2缩量守住|1万|止损22.5
 🚦大盘闸|上证3620~3640不破|破3590全取消|一天一笔'
 
 if [ -n "$raw" ]; then
+  raw="$raw
+$funds"
   alerts=$(echo "$raw" | awk -F'|' '{
     gsub(/"/,"",$2); gsub(/"/,"",$3); gsub(/"/,"",$4)
     printf "{\"level\":\"%s\",\"name\":\"%s\",\"msg\":\"%s\"},", $1, $2, $3
@@ -102,11 +115,12 @@ if [ -n "$raw" ]; then
   printf 'window.PATROL = { time: "%s", alerts: [%s], priority: [%s] };\n' "$now" "$alerts" "$prio" > "$OUT"
   echo "$raw"
 else
+  raw="$funds"
   prio=$(echo "$PRIO" | awk -F'|' '{
     gsub(/"/,"",$1); gsub(/"/,"",$2); gsub(/"/,"",$3); gsub(/"/,"",$4)
     printf "{\"rank\":\"%s\",\"cond\":\"%s\",\"size\":\"%s\",\"stop\":\"%s\"},", $1, $2, $3, $4
   }')
-  printf 'window.PATROL = { time: "%s", alerts: [], priority: [%s] };\n' "$now" "$prio" > "$OUT"
+  printf 'window.PATROL = { time: "%s", alerts: [%s], priority: [%s] };\n' "$now" "$(echo "$raw" | awk -F'|' 'NF>1{gsub(/"/,"",$2); gsub(/"/,"",$3); gsub(/"/,"",$4); printf "{\"level\":\"%s\",\"name\":\"%s\",\"msg\":\"%s\"},", $1, $2, $3}')" "$prio" > "$OUT"
   echo "OK $now 无触发"
 fi
 
