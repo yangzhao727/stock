@@ -210,11 +210,21 @@ function renderPatrol(){
   panel.style.display = "block";
   document.getElementById("patrolTime").textContent = P.time;
   const body = document.getElementById("patrolBody");
+  let html = "";
+  // —— 开火优先级（每日更新）——
+  if(P.priority && P.priority.length){
+    html += `<div style="margin-bottom:6px"><span class="badge b-fire">🎯 今日开火优先级</span></div>`;
+    html += `<div style="background:#1c2128;border:1px solid var(--border);border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:12.5px;line-height:1.9">`;
+    P.priority.forEach(p=>{
+      html += `<div><b style="color:var(--blue)">${esc(p.rank)}</b> ｜ 入场：${esc(p.cond)} ｜ 仓位：<b>${esc(p.size)}</b> ｜ ${esc(p.stop)}</div>`;
+    });
+    html += `</div>`;
+  }
   if(!P.alerts || P.alerts.length===0){
-    body.innerHTML = `<span class="b-wait badge">✅ 本轮巡查无触发</span> <span class="note">巡查每 5 分钟自动执行一次（需 Claude Code 开启）</span>`;
+    html += `<span class="b-wait badge">✅ 本轮巡查无触发</span> <span class="note">巡查每次运行时刷新</span>`;
+    body.innerHTML = html;
     return;
   }
-  let html = "";
   P.alerts.forEach(a=>{
     const lvl = a.level==="TRIGGER";
     const cls = lvl ? "b-fire blink" : "b-warn";

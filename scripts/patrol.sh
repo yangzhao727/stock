@@ -83,16 +83,30 @@ raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~
 
 now=$(date '+%Y-%m-%d %H:%M:%S')
 
-# 写 patrol_status.js（仪表盘 + GitHub 公开页展示）
+# —— 开火优先级（每日盘前/收盘由 Claude 更新此配置，供看板巡查面板展示）——
+# 格式: 序号|名称|入场条件|仓位|止损 —— 用 \n 分隔条目
+PRIO='①歌尔|23.0~23.2缩量守住|1万|止损22.5
+②爱仕达|10.4~10.5缩量守住|5千|止损10.0
+③三花智控|34.5~35.0缩量守住|1万|止损33.2
+🚦大盘闸|上证3620~3640不破|破3590全取消|一天一笔'
+
 if [ -n "$raw" ]; then
   alerts=$(echo "$raw" | awk -F'|' '{
     gsub(/"/,"",$2); gsub(/"/,"",$3); gsub(/"/,"",$4)
     printf "{\"level\":\"%s\",\"name\":\"%s\",\"msg\":\"%s\"},", $1, $2, $3
   }')
-  printf 'window.PATROL = { time: "%s", alerts: [%s] };\n' "$now" "$alerts" > "$OUT"
+  prio=$(echo "$PRIO" | awk -F'|' '{
+    gsub(/"/,"",$1); gsub(/"/,"",$2); gsub(/"/,"",$3); gsub(/"/,"",$4)
+    printf "{\"rank\":\"%s\",\"cond\":\"%s\",\"size\":\"%s\",\"stop\":\"%s\"},", $1, $2, $3, $4
+  }')
+  printf 'window.PATROL = { time: "%s", alerts: [%s], priority: [%s] };\n' "$now" "$alerts" "$prio" > "$OUT"
   echo "$raw"
 else
-  printf 'window.PATROL = { time: "%s", alerts: [] };\n' "$now" > "$OUT"
+  prio=$(echo "$PRIO" | awk -F'|' '{
+    gsub(/"/,"",$1); gsub(/"/,"",$2); gsub(/"/,"",$3); gsub(/"/,"",$4)
+    printf "{\"rank\":\"%s\",\"cond\":\"%s\",\"size\":\"%s\",\"stop\":\"%s\"},", $1, $2, $3, $4
+  }')
+  printf 'window.PATROL = { time: "%s", alerts: [], priority: [%s] };\n' "$now" "$prio" > "$OUT"
   echo "OK $now 无触发"
 fi
 
