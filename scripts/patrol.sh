@@ -7,7 +7,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 OUT="$SCRIPT_DIR/../patrol_status.js"
 
-codes="sz002403,sz002029,sz002261,sz002969,sz002242,sz002297,sz002241,sh600936,sh603660,sz000995,sh603319,sz300006"
+codes="sz002403,sz002029,sz002261,sz002969,sz002242,sz002297,sz002241,sh600936,sh603660,sz000995,sh603319,sz300006,sh601138,sz000063,sz002156,sz002230,sz002415"
 data=$(curl -s --max-time 15 "https://qt.gtimg.cn/q=$codes&r=$RANDOM$(date +%H%M%S)" | iconv -f GBK -t UTF-8//IGNORE)
 
 raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~' '
@@ -52,6 +52,31 @@ raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~
   else if (sym=="002261") {
     if (p<=24.50)       printf "WARN|拓维信息|破位线24.50跌破：放弃观察\n"
     else if (p>=25.40 && p<=26.20) printf "TRIGGER接回|拓维信息|回踩区25.4~26.2：缩量守住→评估接回（≤1万）\n"
+  }
+  else if (sym=="601138") {
+    if (p<=41.20)       printf "WARN|工业富联|止损线41.2跌破：放弃观察\n"
+    else if (p>=43.00 && p<=43.50) printf "TRIGGER接回|工业富联|入场区43.0~43.5：缩量守住→评估接回≤1万\n"
+    else if (p>=46.50)  printf "INFO|工业富联|过20日高46.5：看49\n"
+  }
+  else if (sym=="000063") {
+    if (p<=26.20)       printf "WARN|中兴通讯|止损线26.2跌破：放弃观察\n"
+    else if (p>=26.90 && p<=27.20) printf "TRIGGER接回|中兴通讯|入场区26.9~27.2：缩量守住→评估接回≤1万\n"
+    else if (p>=29.10)  printf "INFO|中兴通讯|过20日高29.1：看30.5\n"
+  }
+  else if (sym=="002156") {
+    if (p<=41.00)       printf "WARN|通富微电|止损线41.0跌破：放弃观察\n"
+    else if (p>=42.50 && p<=43.00) printf "TRIGGER接回|通富微电|入场区42.5~43.0：缩量守住→评估接回≤1万\n"
+    else if (p>=50.00)  printf "INFO|通富微电|过20日高50：放量则续持\n"
+  }
+  else if (sym=="002230") {
+    if (p<=33.70)       printf "WARN|科大讯飞|止损线33.7跌破：放弃观察\n"
+    else if (p>=35.00 && p<=35.50) printf "TRIGGER接回|科大讯飞|入场区35.0~35.5：缩量守住→评估接回≤1万\n"
+    else if (p>=39.50)  printf "INFO|科大讯飞|过20日高39.5：放量则续持\n"
+  }
+  else if (sym=="002415") {
+    if (p<=32.40)       printf "WARN|海康威视|止损线32.4跌破：放弃观察\n"
+    else if (p>=33.00 && p<=33.30) printf "TRIGGER接回|海康威视|入场区33.0~33.3：缩量守住→评估接回≤1万\n"
+    else if (p>=35.80)  printf "INFO|海康威视|过20日高35.8：看37\n"
   }
   else if (sym=="300006") {
     if (p<=8.00)       printf "WARN|莱美药业|跌破8.00整数关：崩塌继续（利空未查明）\n"
