@@ -83,8 +83,13 @@ raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~
 
 # —— 主力资金大幅净流入监控（12-01 用户规则：流入大必须重点提醒）——
 # 阈值: 单票主力净流入 ≥5000万 或 净占比 ≥+3% → 亮"资金"灯
+# 东财接口间歇性失联：三节点轮询容错
 secids=$(echo "$codes" | sed 's/sz/0./g; s/sh/1./g')
-flows=$(curl -s --max-time 15 "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&secids=$secids&fields=f12,f14,f62,f184" | sed 's/.*"diff":\[//; s/\].*//; s/},{/}\n{/g; s/[{}"]//g')
+flows=""
+for h in push2.eastmoney.com 82.push2.eastmoney.com push2delay.eastmoney.com; do
+  flows=$(curl -s --max-time 10 -H "User-Agent: Mozilla/5.0" "https://$h/api/qt/ulist.np/get?fltt=2&secids=$secids&fields=f12,f14,f62,f184" | sed 's/.*"diff":\[//; s/\].*//; s/},{/}\n{/g; s/[{}"]//g')
+  [ -n "$flows" ] && break
+done
 funds=$(echo "$flows" | awk -F',' '{
   name=""; f62=0; f184=0
   for(i=1;i<=NF;i++){split($i,b,":")
