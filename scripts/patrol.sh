@@ -13,10 +13,11 @@ data=$(curl -s --max-time 15 "https://qt.gtimg.cn/q=$codes&r=$RANDOM$(date +%H%M
 raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~' '
 {
   nm=$2; sym=$3; p=$4+0
-  # —— 歌尔：11-27 已 23.04 全清（+5,982）；放飞至24.10后接回单上移 ——
+  # —— 歌尔：11-27 已 23.04 全清（+5,982）；12-03 企稳D1，重启三条件制 ——
   if (sym=="002241") {
-    if (p<=22.50)      printf "WARN|歌尔股份|跌破止损线22.50：放弃观察\n"
-    else if (p>=23.00 && p<=23.20) printf "TRIGGER接回|歌尔股份|进入接回区23.0~23.2：缩量守住→接回1万（止损22.5）\n"
+    if (p<=22.00)      printf "WARN|歌尔股份|跌破22.00：企稳失败\n"
+    else if (p>=22.13 && p<=22.30) printf "INFO|歌尔股份|收复22.13：重启条件+1（需企稳2天+资金连续）\n"
+    else if (p>=23.00 && p<=23.20) printf "TRIGGER接回|歌尔股份|重启后回踩23.0~23.2：缩量守住→接回评估1万（止损22.0）\n"
     else if (p>=24.40) printf "INFO|歌尔股份|到前平台24.4：观察\n"
   }
   # —— 观察池（📝预案亮灯≠开火令；换仓需 A 级门槛+用户确认）——
@@ -49,8 +50,8 @@ raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~
     else if (p>=20.00) printf "INFO|美湖股份|放量过20.00：解禁确认\n"
   }
   else if (sym=="002261") {
-    if (p<=24.50)       printf "WARN|拓维信息|破位线24.50跌破：放弃观察\n"
-    else if (p>=25.40 && p<=26.20) printf "TRIGGER接回|拓维信息|回踩区25.4~26.2：缩量守住→评估接回（≤1万）\n"
+    if (p<=28.50)       printf "WARN|拓维信息|冷却线28.50跌破：远离\n"
+    else if (p>=33.77)  printf "INFO|拓维信息|过三连板位33.77：情绪重启→纯观察\n"
   }
   else if (sym=="601138") {
     if (p<=41.20)       printf "WARN|工业富联|止损线41.2跌破：放弃观察\n"
@@ -93,6 +94,15 @@ raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~
   else if (sym=="002472") {
     if (p<=36.00)      printf "WARN|双环传动|跌破36：冷却作废\n"
     else if (p>=38.00 && p<=38.50) printf "INFO|双环传动|回踩区38~38.5：缩量守住→复核（Fed周冻结）\n"
+  }
+  # —— 三花智控（机器人执行器，PRIO③）——
+  else if (sym=="002050") {
+    if (p<=33.20)      printf "WARN|三花智控|止损线33.20跌破：放弃观察\n"
+    else if (p>=34.50 && p<=35.00) printf "TRIGGER接回|三花智控|入场区34.5~35.0：缩量守住+资金转绿→评估≤1万\n"
+  }
+  # —— 苏州科达（冷冻）——
+  else if (sym=="603660") {
+    if (p<=8.15)       printf "WARN|苏州科达|跌破8.15：继续冷冻\n"
   }
 }')
 
