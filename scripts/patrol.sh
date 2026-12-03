@@ -79,8 +79,8 @@ raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~
     else if (p>=35.80)  printf "INFO|海康威视|过20日高35.8：看37\n"
   }
   else if (sym=="300006") {
-    if (p<=9.20)       printf "WARN|莱美药业|跌破12-01低点9.20：反弹存疑（利空未查明）\n"
-    else if (p>=10.15) printf "INFO|莱美药业|过12-01高点10.15：纯观察信号\n"
+    if (p<=8.21)       printf "WARN|莱美药业|破12-03低点8.21：疑有新利空，禁碰\n"
+    else if (p>=9.20)  printf "INFO|莱美药业|收复9.20：降级观察（利空仍未查明）\n"
   }
   # —— 12-03 新增冷却观察（华为算力/机器人轮动备选；Fed周12-10前冻结）——
   else if (sym=="000938") {
