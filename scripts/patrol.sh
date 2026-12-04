@@ -7,7 +7,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 OUT="$SCRIPT_DIR/../patrol_status.js"
 
-codes="sz002403,sz002029,sz002261,sz002969,sz002242,sz002297,sz002241,sh600936,sh603660,sz000995,sh603319,sz300006,sh601138,sz000063,sz002156,sz002230,sz002415,sz000938,sh601100,sz002472"
+codes="sz002403,sz002029,sz002261,sz002969,sz002242,sz002297,sz002241,sh600936,sh603660,sz000995,sh603319,sz300006,sh601138,sz000063,sz002156,sz002230,sz002415,sz000938,sh601100,sz002472,sz000034,sh600498,sh603496,sz000158"
 data=$(curl -s --max-time 15 "https://qt.gtimg.cn/q=$codes&r=$RANDOM$(date +%H%M%S)" | iconv -f GBK -t UTF-8//IGNORE)
 
 raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~' '
@@ -94,6 +94,23 @@ raw=$(echo "$data" | tr ';' '\n' | grep '^v_' | sed 's/^v_[a-z]*="//' | awk -F'~
   else if (sym=="002472") {
     if (p<=36.00)      printf "WARN|双环传动|跌破36：冷却作废\n"
     else if (p>=38.00 && p<=38.50) printf "INFO|双环传动|回踩区38~38.5：缩量守住→复核（Fed周冻结）\n"
+  }
+  # —— 昇腾回调作战名单（12-04 建；Fed周12-10前冻结；四条件复核后才开火）——
+  else if (sym=="000034") {
+    if (p<=24.50)      printf "WARN|神州数码|跌破24.50：炸板出货确认，移出名单\n"
+    else if (p>=25.50 && p<=26.50) printf "INFO|神州数码|回踩区25.5~26.5：缩量守住+资金转正→复核\n"
+  }
+  else if (sym=="600498") {
+    if (p<=25.50)      printf "WARN|烽火通信|跌破25.50：移出名单\n"
+    else if (p>=27.30 && p<=28.00) printf "INFO|烽火通信|回踩区27.3~28.0：缩量守住→复核\n"
+  }
+  else if (sym=="603496") {
+    if (p<=18.80)      printf "WARN|恒为科技|跌破18.80：移出名单\n"
+    else if (p>=20.40 && p<=20.80) printf "INFO|恒为科技|回踩区20.4~20.8：缩量守住→复核\n"
+  }
+  else if (sym=="000158") {
+    if (p<=17.90)      printf "WARN|常山北明|跌破17.90：妖灭线→板块情绪警报\n"
+    else if (p>=19.00 && p<=20.00) printf "INFO|常山北明|开板回踩19~20：观察（娱乐仓铁律未批准不执行）\n"
   }
   # —— 三花智控（机器人执行器，PRIO③）——
   else if (sym=="002050") {
